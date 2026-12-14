@@ -1,4 +1,4 @@
-package org.enset.democqrs.commands.dto;
+package org.enset.democqrs.enums;
 
 public enum CurrencyType {
     MAD,
