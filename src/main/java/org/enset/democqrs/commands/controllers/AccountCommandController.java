@@ -4,7 +4,9 @@ package org.enset.democqrs.commands.controllers;
 import org.axonframework.commandhandling.gateway.CommandGateway;
 import org.axonframework.eventsourcing.eventstore.EventStore;
 import org.enset.democqrs.commands.commands.AddAccountCommand;
+import org.enset.democqrs.commands.commands.CreditAccountCommand;
 import org.enset.democqrs.commands.dto.AddNewAccountRequestDTO;
+import org.enset.democqrs.commands.dto.CreditAccountRequestDTO;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -30,6 +32,17 @@ public class AccountCommandController {
                 UUID.randomUUID().toString(),
                 addNewAccountRequestDTO.initialBalance(),
                 addNewAccountRequestDTO.currency())
+        );
+    }
+
+
+
+    @PostMapping("/credit")
+    public CompletableFuture<String> creditAccount(@RequestBody CreditAccountRequestDTO creditAccountRequestDTO) {
+        return commandGateway.send(new CreditAccountCommand(
+                creditAccountRequestDTO.accountId(),
+                creditAccountRequestDTO.amount(),
+                creditAccountRequestDTO.currency())
         );
     }
 

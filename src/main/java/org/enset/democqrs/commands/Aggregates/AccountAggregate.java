@@ -9,8 +9,10 @@ import org.axonframework.modelling.command.AggregateIdentifier;
 import org.axonframework.modelling.command.AggregateLifecycle;
 import org.axonframework.spring.stereotype.Aggregate;
 import org.enset.democqrs.commands.commands.AddAccountCommand;
+import org.enset.democqrs.commands.commands.CreditAccountCommand;
 import org.enset.democqrs.enums.AccountStatus;
 import org.enset.democqrs.events.AccountCreatedEvent;
+import org.enset.democqrs.events.AccountCreditedEvent;
 
 @Aggregate
 @NoArgsConstructor
@@ -35,11 +37,31 @@ public class AccountAggregate {
     }
 
 
+    @CommandHandler
+    public AccountAggregate(CreditAccountCommand command) {
+        log.info("command credit handler {} balance {}", command.getId(), this.balance);
+        //if (command.getAmount() > this.balance) throw new IllegalArgumentException("balace insuffisent");
+        AggregateLifecycle.apply(new AccountCreditedEvent(
+                command.getId(),
+                command.getAmount(),
+                command.getCurrency())
+        );
+    }
+
     @EventSourcingHandler
     public void on(AccountCreatedEvent event) {
         log.info("command event sourcing handler {}", event.getAccountId());
         this.accountId = event.getAccountId();
         this.balance = event.getBalanceInitial();
         this.status = event.getStatus();
+    }
+
+
+    @EventSourcingHandler
+    public void on(AccountCreditedEvent event) {
+        log.info("command credited event sourcing handler {} current balance {}",
+                event.getAccountId(), this.balance);
+        this.accountId = event.getAccountId();
+        this.balance -= event.getAmount();
     }
 }
